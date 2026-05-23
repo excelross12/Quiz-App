@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Longevity Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  :root {
+    --bg: #FBF8F3;
+    --surface: #FFFFFF;
+    --border: #EBE3D5;
+    --text: #1A1208;
+    --muted: #8C7B6A;
+    --accent: #C47A2E;
+    --accent-h: #A5651F;
+    --accent-soft: #FEF5E9;
+    --accent-ring: #F0C896;
+    --dark: #1E140A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Progress bar */
+  #prog-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    z-index: 100;
+  }
+  #prog-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+    transform-origin: left;
+  }
+
+  /* Header */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 36px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    pointer-events: auto;
+  }
+  .step-counter {
+    font-family: 'Inter', sans-serif;
+    font-variant: small-caps;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: auto;
+  }
+  .step-counter.visible { opacity: 1; }
+
+  /* Main layout */
+  .quiz-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 90px 24px 60px;
+  }
+
+  /* Slides */
+  .slide {
+    width: 100%;
+    max-width: 680px;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .slide.active {
+    display: flex;
+  }
+
+  /* ─── INTRO ─── */
+  .anim-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 28px;
+  }
+  .badge-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .intro-h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(46px, 7vw, 64px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 22px;
+  }
+  .intro-h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .intro-body {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 520px;
+    margin-bottom: 40px;
+  }
+  .trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+  .trust-item {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .trust-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+  .trust-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 16px 32px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    align-self: flex-start;
+  }
+  .btn-start:hover { background: var(--accent-h); transform: translateY(-1px); }
+  .btn-start svg { transition: transform 0.2s; }
+  .btn-start:hover svg { transform: translateX(3px); }
+
+  /* ─── QUESTION SLIDES ─── */
+  .q-head {
+    margin-bottom: 32px;
+  }
+  .q-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .q-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .a-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .a-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
+    will-change: transform;
+    user-select: none;
+  }
+  .a-card:hover {
+    border-color: var(--accent-ring);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px -4px rgba(196, 122, 46, 0.12);
+  }
+  .a-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 8px 28px -4px rgba(196, 122, 46, 0.18);
+  }
+  .a-card-icon {
+    color: var(--muted);
+    transition: color 0.2s;
+    flex-shrink: 0;
+    line-height: 0;
+  }
+  .a-card.selected .a-card-icon { color: var(--accent); }
+  .a-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .a-card-desc {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Back button */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--text); }
+  .back-btn svg { transition: transform 0.2s; }
+  .back-btn:hover svg { transform: translateX(-3px); }
+
+  /* ─── LOADING SCREEN ─── */
+  #slide-loading {
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    gap: 0;
+  }
+  .loading-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .spin-ring {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border);
+    border-top-color: var(--accent);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .loading-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text);
+    text-align: center;
+  }
+  .loading-sub {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    margin-top: -16px;
+    text-align: center;
+  }
+
+  /* ─── RESULTS ─── */
+  .result-hero {
+    background: var(--dark);
+    border-radius: 20px;
+    padding: 44px 40px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(196,122,46,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .result-profile-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-profile-label::before {
+    content: '';
+    display: inline-block;
+    width: 18px; height: 1.5px;
+    background: var(--accent);
+  }
+  .result-name {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(32px, 5.5vw, 44px);
+    font-weight: 400;
+    line-height: 1.12;
+    color: #FBF8F3;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .result-desc {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: rgba(251,248,243,0.72);
+    max-width: 500px;
+    margin-bottom: 28px;
+  }
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(196,122,46,0.18);
+    border: 1px solid rgba(196,122,46,0.35);
+    border-radius: 999px;
+    padding: 8px 18px;
+  }
+  .score-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(251,248,243,0.6);
+  }
+  .score-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    min-width: 2ch;
+    display: inline-block;
+    text-align: right;
+  }
+  .score-denom {
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(251,248,243,0.45);
+  }
+
+  .insights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .insight-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .insight-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .insight-text {
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .cta-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .cta-box-copy .cta-box-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .cta-box-copy .cta-box-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .btn-cta {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-cta:hover { background: var(--accent-h); transform: translateY(-1px); }
+
+  /* Retry */
+  .retry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    margin-top: 16px;
+    align-self: center;
+  }
+  .retry-btn:hover { border-color: var(--accent-ring); color: var(--text); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .quiz-wrap { padding: 80px 16px 48px; }
+    .site-header { padding: 18px 20px 0; }
+    .trust-grid { grid-template-columns: 1fr; gap: 10px; }
+    .a-grid { grid-template-columns: 1fr; }
+    .insights { grid-template-columns: 1fr; }
+    .cta-box { flex-direction: column; align-items: flex-start; }
+    .result-hero { padding: 32px 24px; }
+    .badge-pill { margin-bottom: 20px; }
+  }
+
+  @media (max-width: 480px) {
+    .intro-h1 { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="prog-bar"><div id="prog-fill"></div></div>
+
+<!-- Header -->
+<header class="site-header">
+  <span class="logo">Longevity</span>
+  <span class="step-counter" id="step-counter"></span>
+</header>
+
+<main class="quiz-wrap">
+
+  <!-- ═══════════════════════════════════════
+       INTRO
+  ══════════════════════════════════════════ -->
+  <div class="slide active" id="slide-0">
+    <div class="anim-intro">
+      <span class="badge-pill">
+        <span class="badge-dot"></span>
+        6 questions &nbsp;·&nbsp; ~2 min
+      </span>
+      <h1 class="intro-h1">Your Longevity<br><em>Blueprint</em></h1>
+      <p class="intro-body">Six questions designed to reveal exactly where you are in your health journey — and what to do about it. Personalised insights backed by longevity science, delivered in under two minutes.</p>
+      <div class="trust-grid">
+        <div class="trust-item">
+          <div class="trust-num">12</div>
+          <div class="trust-label">Longevity factors assessed</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-num">5</div>
+          <div class="trust-label">Personalised result profiles</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-num">100%</div>
+          <div class="trust-label">Science-backed insights</div>
+        </div>
+      </div>
+      <button class="btn-start" id="btn-start">
+        Begin your assessment
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       Q1 — What matters most
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-1">
+    <div class="q-head">
+      <p class="q-eyebrow">Question 1 of 6</p>
+      <h2 class="q-title">Which area of health matters most to you right now?</h2>
+    </div>
+    <div class="a-grid">
+      <div class="a-card" data-q="1" data-val="heart">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </span>
+        <div class="a-card-title">Heart &amp; cardiovascular health</div>
+        <div class="a-card-desc">Circulation, heart rate, and long-term vascular fitness</div>
+      </div>
+      <div class="a-card" data-q="1" data-val="brain">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3C7.34 3 6 4.34 6 6c-1.66 0-3 1.34-3 3 0 1.3.84 2.4 2 2.82V12c0 3.31 2.69 6 6 6s6-2.69 6-6v-.18A3 3 0 0 0 18 9c0-1.66-1.34-3-3-3 0-1.66-1.34-3-3-3z"/></svg>
+        </span>
+        <div class="a-card-title">Brain &amp; cognitive performance</div>
+        <div class="a-card-desc">Focus, memory, mental clarity, and neurological health</div>
+      </div>
+      <div class="a-card" data-q="1" data-val="energy">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13H11l-2 9L20 11h-6.5L13 2z"/></svg>
+        </span>
+        <div class="a-card-title">Energy &amp; metabolic health</div>
+        <div class="a-card-desc">Cellular energy production, metabolism, and vitality</div>
+      </div>
+      <div class="a-card" data-q="1" data-val="ageing">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21s0-8 7-13c7 0 10 5 10 10-5 0-10-3-10-3"/><path d="M5 21l7-7"/></svg>
+        </span>
+        <div class="a-card-title">Healthy ageing &amp; longevity</div>
+        <div class="a-card-desc">Cellular integrity, inflammation markers, and lifespan</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goBack(1)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      Back
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       Q2 — Daily energy
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-2">
+    <div class="q-head">
+      <p class="q-eyebrow">Question 2 of 6</p>
+      <h2 class="q-title">How would you describe your daily energy?</h2>
+    </div>
+    <div class="a-grid">
+      <div class="a-card" data-q="2" data-val="low">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><rect x="4" y="9" width="4" height="6" rx="1" fill="currentColor"/></svg>
+        </span>
+        <div class="a-card-title">Low — depleted before the day begins</div>
+        <div class="a-card-desc">Waking tired, relying on stimulants to function</div>
+      </div>
+      <div class="a-card" data-q="2" data-val="crashes">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </span>
+        <div class="a-card-title">Peaks in the morning, crashes by afternoon</div>
+        <div class="a-card-desc">Sharp start but consistent mid-day energy drop</div>
+      </div>
+      <div class="a-card" data-q="2" data-val="unpredictable">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-4 6-4 6 4 8 4 6-4 6-4"/><path d="M2 18s3-4 6-4 6 4 8 4 6-4 6-4"/></svg>
+        </span>
+        <div class="a-card-title">Unpredictable — good days and bad days</div>
+        <div class="a-card-desc">No consistent pattern, difficult to anticipate</div>
+      </div>
+      <div class="a-card" data-q="2" data-val="consistent">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </span>
+        <div class="a-card-title">Consistent and sustainable</div>
+        <div class="a-card-desc">Steady energy from morning through evening</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goBack(2)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      Back
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       Q3 — Relationship with food
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-3">
+    <div class="q-head">
+      <p class="q-eyebrow">Question 3 of 6</p>
+      <h2 class="q-title">What's your relationship with food like?</h2>
+    </div>
+    <div class="a-grid">
+      <div class="a-card" data-q="3" data-val="comfort">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        <div class="a-card-title">I eat for comfort and reward</div>
+        <div class="a-card-desc">Food is closely tied to emotions and stress relief</div>
+      </div>
+      <div class="a-card" data-q="3" data-val="know-rarely">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </span>
+        <div class="a-card-title">I know what's right — I just rarely do it</div>
+        <div class="a-card-desc">The knowledge is there, but consistency is the gap</div>
+      </div>
+      <div class="a-card" data-q="3" data-val="mindful">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+        </span>
+        <div class="a-card-title">Mindful but not obsessive</div>
+        <div class="a-card-desc">Balanced approach — awareness without rigidity</div>
+      </div>
+      <div class="a-card" data-q="3" data-val="fuel">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </span>
+        <div class="a-card-title">Food is fuel — I'm very intentional</div>
+        <div class="a-card-desc">Nutrition is optimised for performance and health</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goBack(3)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      Back
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       Q4 — Sense of purpose
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-4">
+    <div class="q-head">
+      <p class="q-eyebrow">Question 4 of 6</p>
+      <h2 class="q-title">How connected do you feel to a sense of purpose?</h2>
+    </div>
+    <div class="a-grid">
+      <div class="a-card" data-q="4" data-val="disconnected">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><rect x="4" y="9" width="4" height="6" rx="1" fill="currentColor"/></svg>
+        </span>
+        <div class="a-card-title">Quite disconnected — just going through motions</div>
+        <div class="a-card-desc">Day to day without a clear driving force</div>
+      </div>
+      <div class="a-card" data-q="4" data-val="glimpses">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </span>
+        <div class="a-card-title">I have glimpses of it, but it's unclear</div>
+        <div class="a-card-desc">Moments of meaning but no sustained clarity</div>
+      </div>
+      <div class="a-card" data-q="4" data-val="growing">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+        </span>
+        <div class="a-card-title">Growing — I'm finding my direction</div>
+        <div class="a-card-desc">Active process of building meaning and clarity</div>
+      </div>
+      <div class="a-card" data-q="4" data-val="clear">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.09 3.26L16.5 7.5l-3.41 1.24L12 12l-1.09-3.26L7.5 7.5l3.41-1.24L12 3z"/><path d="M19 12l.55 1.64L21 15l-1.45.36L19 17l-.55-1.64L17 15l1.45-.36L19 12z"/><path d="M5 17l.4 1.2L7 19l-1.6.4L5 21l-.4-1.2L3 19l1.6-.4L5 17z"/></svg>
+        </span>
+        <div class="a-card-title">Clear and well-defined</div>
+        <div class="a-card-desc">Strong sense of direction and motivating purpose</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goBack(4)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      Back
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       Q5 — Physical discomfort
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-5">
+    <div class="q-head">
+      <p class="q-eyebrow">Question 5 of 6</p>
+      <h2 class="q-title">How do you handle physical discomfort?</h2>
+    </div>
+    <div class="a-grid">
+      <div class="a-card" data-q="5" data-val="push">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <div class="a-card-title">Push through and ignore it</div>
+        <div class="a-card-desc">Discomfort is background noise — I carry on regardless</div>
+      </div>
+      <div class="a-card" data-q="5" data-val="worry">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-4 6-4 6 4 8 4 6-4 6-4"/><path d="M2 18s3-4 6-4 6 4 8 4 6-4 6-4"/></svg>
+        </span>
+        <div class="a-card-title">Worry, but don't do much about it</div>
+        <div class="a-card-desc">Awareness without action — the knowing-doing gap</div>
+      </div>
+      <div class="a-card" data-q="5" data-val="address">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </span>
+        <div class="a-card-title">Address it promptly and take it seriously</div>
+        <div class="a-card-desc">Quick to investigate and take corrective action</div>
+      </div>
+      <div class="a-card" data-q="5" data-val="rarely">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.09 3.26L16.5 7.5l-3.41 1.24L12 12l-1.09-3.26L7.5 7.5l3.41-1.24L12 3z"/><path d="M19 12l.55 1.64L21 15l-1.45.36L19 17l-.55-1.64L17 15l1.45-.36L19 12z"/><path d="M5 17l.4 1.2L7 19l-1.6.4L5 21l-.4-1.2L3 19l1.6-.4L5 17z"/></svg>
+        </span>
+        <div class="a-card-title">I rarely experience significant discomfort</div>
+        <div class="a-card-desc">Body feels generally well and functions smoothly</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goBack(5)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      Back
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       Q6 — Primary aspiration
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-6">
+    <div class="q-head">
+      <p class="q-eyebrow">Question 6 of 6</p>
+      <h2 class="q-title">What's your primary health aspiration?</h2>
+    </div>
+    <div class="a-grid">
+      <div class="a-card" data-q="6" data-val="years">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21s0-8 7-13c7 0 10 5 10 10-5 0-10-3-10-3"/><path d="M5 21l7-7"/></svg>
+        </span>
+        <div class="a-card-title">Add more years to my life</div>
+        <div class="a-card-desc">Extending healthspan and biological age</div>
+      </div>
+      <div class="a-card" data-q="6" data-val="life-to-years">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.09 3.26L16.5 7.5l-3.41 1.24L12 12l-1.09-3.26L7.5 7.5l3.41-1.24L12 3z"/><path d="M19 12l.55 1.64L21 15l-1.45.36L19 17l-.55-1.64L17 15l1.45-.36L19 12z"/><path d="M5 17l.4 1.2L7 19l-1.6.4L5 21l-.4-1.2L3 19l1.6-.4L5 17z"/></svg>
+        </span>
+        <div class="a-card-title">Add more life to the years I have</div>
+        <div class="a-card-desc">Vitality, joy, and presence within this lifetime</div>
+      </div>
+      <div class="a-card" data-q="6" data-val="feel-better">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </span>
+        <div class="a-card-title">Feel genuinely better in my body right now</div>
+        <div class="a-card-desc">Immediate relief from fatigue, pain, and disconnection</div>
+      </div>
+      <div class="a-card" data-q="6" data-val="habits">
+        <span class="a-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
+        </span>
+        <div class="a-card-title">Build habits that last a lifetime</div>
+        <div class="a-card-desc">Systems and rituals that compound over decades</div>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goBack(6)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      Back
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       LOADING
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-loading">
+    <div class="loading-inner">
+      <div class="spin-ring"></div>
+      <p class="loading-label">Analysing your responses&hellip;</p>
+      <p class="loading-sub">Building your longevity profile</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       RESULTS
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-results">
+    <!-- Result hero card -->
+    <div class="result-hero">
+      <div class="result-profile-label">Your Longevity Profile</div>
+      <h2 class="result-name" id="result-name">The Intentional Optimiser</h2>
+      <p class="result-desc" id="result-desc">You have direction and you're paying attention.</p>
+      <div class="score-pill">
+        <span class="score-label">Longevity Score</span>
+        <span class="score-value" id="score-num" data-target="84">0</span>
+        <span class="score-denom">&thinsp;/ 100</span>
+      </div>
+    </div>
+
+    <!-- Insight cards -->
+    <div class="insights">
+      <div class="insight-card">
+        <div class="insight-eyebrow">Focus Area</div>
+        <div class="insight-text" id="insight-focus">Performance optimisation and longevity habits.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-eyebrow">Key Risk</div>
+        <div class="insight-text" id="insight-risk">Optimisers sometimes over-engineer and under-rest.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-eyebrow">First Step</div>
+        <div class="insight-text" id="insight-step">Track one key biomarker for 30 days.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-eyebrow">Timeline</div>
+        <div class="insight-text">Meaningful change is typically visible within 60–90 days when applied consistently.</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-box">
+      <div class="cta-box-copy">
+        <div class="cta-box-title">Ready to go deeper?</div>
+        <div class="cta-box-sub">Get a personalised longevity protocol based on your full profile and biomarker data.</div>
+      </div>
+      <button class="btn-cta">
+        Get my protocol
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- Retry -->
+    <button class="retry-btn" onclick="restartQuiz()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Retake assessment
+    </button>
+  </div>
+
+</main>
+
+<script>
+  /* ── State ── */
+  let currentSlide = 0;
+  const answers = {};
+  const totalQ = 6;
+
+  /* ── Slide references ── */
+  const slides = {
+    0: document.getElementById('slide-0'),
+    1: document.getElementById('slide-1'),
+    2: document.getElementById('slide-2'),
+    3: document.getElementById('slide-3'),
+    4: document.getElementById('slide-4'),
+    5: document.getElementById('slide-5'),
+    6: document.getElementById('slide-6'),
+    'loading': document.getElementById('slide-loading'),
+    'results': document.getElementById('slide-results')
+  };
+
+  /* ── Progress ── */
+  function updateProgress(step) {
+    const pct = step === 0 ? 0 : (step / totalQ) * 100;
+    gsap.to('#prog-fill', { width: pct + '%', duration: 0.55, ease: 'power2.out' });
+
+    const counter = document.getElementById('step-counter');
+    if (step > 0 && step <= totalQ) {
+      counter.textContent = step + ' / ' + totalQ;
+      counter.classList.add('visible');
+    } else {
+      counter.classList.remove('visible');
+    }
+  }
+
+  /* ── Slide transition ── */
+  function goSlide(fromKey, toKey) {
+    const fromEl = slides[fromKey];
+    const toEl = slides[toKey];
+
+    gsap.to(fromEl, {
+      opacity: 0, x: -24, duration: 0.22, ease: 'power2.in',
+      onComplete: () => {
+        fromEl.classList.remove('active');
+        fromEl.style.display = 'none';
+
+        toEl.style.display = 'flex';
+        toEl.classList.add('active');
+
+        gsap.set(toEl, { opacity: 0, x: 24 });
+        gsap.to(toEl, { opacity: 1, x: 0, duration: 0.28, ease: 'power2.out' });
+
+        const aCards = toEl.querySelectorAll('.a-card');
+        if (aCards.length) {
+          gsap.from(aCards, {
+            opacity: 0, y: 20, stagger: 0.07, duration: 0.3, ease: 'power2.out', delay: 0.05
+          });
+        }
+
+        const qHead = toEl.querySelectorAll('.q-head > *');
+        if (qHead.length) {
+          gsap.from(qHead, {
+            opacity: 0, y: 14, stagger: 0.06, duration: 0.3, ease: 'power2.out', delay: 0.02
+          });
+        }
+      }
+    });
+  }
+
+  /* ── Answer selection spring ── */
+  function onPick(el) {
+    const siblings = Array.from(el.parentElement.querySelectorAll('.a-card'));
+    siblings.forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+
+    gsap.to(el, { scale: 1.03, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 });
+    const others = siblings.filter(c => c !== el);
+    gsap.to(others, { opacity: 0.45, duration: 0.2 });
+    gsap.to(el, { opacity: 1, duration: 0.1 });
+  }
+
+  /* ── Register card clicks ── */
+  document.querySelectorAll('.a-card').forEach(card => {
+    card.addEventListener('click', function() {
+      const q = parseInt(this.dataset.q);
+      const val = this.dataset.val;
+
+      onPick(this);
+      answers[q] = val;
+
+      setTimeout(() => {
+        if (q < totalQ) {
+          currentSlide = q + 1;
+          updateProgress(currentSlide);
+          gsap.to(document.querySelectorAll('.a-card:not(.selected)'), { opacity: 1, duration: 0.15 });
+          goSlide(q, q + 1);
+        } else {
+          // Last question — show loading
+          gsap.to(document.querySelectorAll('.a-card:not(.selected)'), { opacity: 1, duration: 0.15 });
+          showLoading();
+        }
+      }, 420);
+    });
+  });
+
+  /* ── Start button ── */
+  document.getElementById('btn-start').addEventListener('click', function() {
+    currentSlide = 1;
+    updateProgress(1);
+    goSlide(0, 1);
+  });
+
+  /* ── Back navigation ── */
+  function goBack(fromQ) {
+    const target = fromQ - 1;
+    currentSlide = target;
+    updateProgress(target === 0 ? 0 : target);
+
+    const fromEl = slides[fromQ];
+    const toEl = slides[target];
+
+    gsap.to(fromEl, {
+      opacity: 0, x: 24, duration: 0.22, ease: 'power2.in',
+      onComplete: () => {
+        fromEl.classList.remove('active');
+        fromEl.style.display = 'none';
+
+        toEl.style.display = 'flex';
+        toEl.classList.add('active');
+        gsap.set(toEl, { opacity: 0, x: -24 });
+        gsap.to(toEl, { opacity: 1, x: 0, duration: 0.28, ease: 'power2.out' });
+
+        if (target > 0) {
+          const aCards = toEl.querySelectorAll('.a-card');
+          if (aCards.length) {
+            gsap.from(aCards, {
+              opacity: 0, y: 20, stagger: 0.07, duration: 0.3, ease: 'power2.out', delay: 0.05
+            });
+          }
+          // Restore selection state
+          const savedVal = answers[target];
+          if (savedVal) {
+            aCards.forEach(c => {
+              if (c.dataset.val === savedVal) c.classList.add('selected');
+              else c.classList.remove('selected');
+            });
+          }
+        }
+
+        const qHead = toEl.querySelectorAll('.q-head > *');
+        if (qHead.length) {
+          gsap.from(qHead, {
+            opacity: 0, y: 14, stagger: 0.06, duration: 0.3, ease: 'power2.out', delay: 0.02
+          });
+        }
+      }
+    });
+  }
+
+  /* ── Show loading screen ── */
+  function showLoading() {
+    goSlide(6, 'loading');
+    document.getElementById('step-counter').classList.remove('visible');
+
+    setTimeout(() => {
+      const profile = buildProfile(answers);
+      populateResults(profile);
+      goSlide('loading', 'results');
+      setTimeout(() => revealResults(profile.score), 100);
+    }, 1800);
+  }
+
+  /* ── Profile logic ── */
+  function buildProfile(ans) {
+    const energy = ans[2];
+    const goal = ans[6];
+    const purpose = ans[4];
+
+    if (energy === 'low' || energy === 'crashes') {
+      return {
+        name: 'The Depleted Performer',
+        desc: "Your body is running a deficit — borrowing energy from tomorrow to get through today. The signals are real and worth taking seriously. The good news: this is highly reversible with the right protocol.",
+        score: 64,
+        focus: "Adrenal recovery and circadian rhythm restoration.",
+        risk: "Untreated energy depletion accelerates cellular ageing and degrades cognitive function over time.",
+        step: "Start with a consistent sleep and wake time — this alone recalibrates cortisol and growth hormone cycles."
+      };
+    } else if (purpose === 'growing' || purpose === 'clear') {
+      return {
+        name: 'The Intentional Optimiser',
+        desc: "You have direction and you're paying attention. You're not in crisis — you're in growth mode, and you know the difference. The focus now is building systems that match your ambitions.",
+        score: 84,
+        focus: "Performance optimisation and longevity habits.",
+        risk: "Optimisers sometimes over-engineer and under-rest. Recovery is part of the protocol.",
+        step: "Track one key biomarker for 30 days (HRV, sleep quality, or resting heart rate) and let the data lead."
+      };
+    } else if (goal === 'years' || goal === 'habits') {
+      return {
+        name: 'The Long Game Player',
+        desc: "You're thinking in decades, not weeks. That long-term perspective is itself a health advantage — people who plan for longevity make consistently better daily decisions.",
+        score: 78,
+        focus: "Habit architecture and metabolic health foundations.",
+        risk: "Long-game thinking can delay action. The best time to start the habits that compound was 10 years ago. Second best: now.",
+        step: "Pick one keystone habit — the one that makes everything else easier — and make it non-negotiable for 60 days."
+      };
+    } else if (goal === 'feel-better') {
+      return {
+        name: 'The Present-Moment Healer',
+        desc: "You want to feel better — right now, in this body, in this life. That's not a small ambition; it's the most honest one. Your path forward starts with one thing: reducing the gap between what you know and what you do.",
+        score: 71,
+        focus: "Reducing inflammation and restoring baseline vitality.",
+        risk: "Seeking to feel better without a clear protocol leads to scattered effort and slow progress.",
+        step: "Identify the single thing most disrupting your wellbeing right now and address only that for the next 3 weeks."
+      };
+    } else {
+      return {
+        name: 'The Curious Explorer',
+        desc: "You're in discovery mode — paying attention to your body and beginning to ask better questions. That curiosity is the foundation of every meaningful health change. Now it's time to turn attention into action.",
+        score: 69,
+        focus: "Building a baseline — understanding your current state before optimising.",
+        risk: "Without a starting point, it's easy to get overwhelmed by options and do nothing.",
+        step: "Get one baseline health check (blood panel, sleep assessment, or body composition) to establish your starting point."
+      };
+    }
+  }
+
+  /* ── Populate result DOM ── */
+  function populateResults(profile) {
+    document.getElementById('result-name').textContent = profile.name;
+    document.getElementById('result-desc').textContent = profile.desc;
+    document.getElementById('score-num').dataset.target = profile.score;
+    document.getElementById('score-num').textContent = '0';
+    document.getElementById('insight-focus').textContent = profile.focus;
+    document.getElementById('insight-risk').textContent = profile.risk;
+    document.getElementById('insight-step').textContent = profile.step;
+  }
+
+  /* ── Reveal results with GSAP ── */
+  function revealResults(score) {
+    const tl = gsap.timeline();
+    tl.fromTo('.result-hero',
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' })
+      .fromTo('.insights > *',
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.35, ease: 'power2.out' },
+        '-=0.15')
+      .fromTo('.cta-box',
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' },
+        '-=0.1');
+
+    const scoreNum = document.getElementById('score-num');
+    const target = parseInt(scoreNum.dataset.target || '79');
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: target,
+      duration: 1.6,
+      ease: 'power1.inOut',
+      delay: 0.4,
+      onUpdate: () => { scoreNum.textContent = Math.round(obj.val); }
+    });
+  }
+
+  /* ── Restart ── */
+  function restartQuiz() {
+    Object.keys(answers).forEach(k => delete answers[k]);
+    document.querySelectorAll('.a-card').forEach(c => c.classList.remove('selected'));
+    currentSlide = 0;
+    updateProgress(0);
+    gsap.to(document.getElementById('slide-results'), {
+      opacity: 0, x: -24, duration: 0.22, ease: 'power2.in',
+      onComplete: () => {
+        document.getElementById('slide-results').classList.remove('active');
+        document.getElementById('slide-results').style.display = 'none';
+
+        const introEl = slides[0];
+        introEl.style.display = 'flex';
+        introEl.classList.add('active');
+        gsap.set(introEl, { opacity: 0, x: 24 });
+        gsap.to(introEl, { opacity: 1, x: 0, duration: 0.28, ease: 'power2.out' });
+        gsap.from('.anim-intro > *', {
+          opacity: 0, y: 18, stagger: 0.08, duration: 0.3, ease: 'power2.out', delay: 0.05
+        });
+      }
+    });
+  }
+
+  /* ── Intro load animation ── */
+  gsap.fromTo('.anim-intro > *',
+    { opacity: 0, y: 22 },
+    { opacity: 1, y: 0, stagger: 0.1, duration: 0.55, ease: 'power2.out', delay: 0.2 }
+  );
+</script>
+</body>
+</html>

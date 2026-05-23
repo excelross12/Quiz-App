@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recovery — Stress & Recovery Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg:         #F2EDE4;
+    --surface:    #FDFAF6;
+    --border:     #DDD5C4;
+    --text:       #1F2B20;
+    --muted:      #7A7264;
+    --accent:     #B8973C;
+    --accent-soft:#FBF4E2;
+    --accent-ring:#E0CA84;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── Screens ─── */
+  .screen {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .screen.active {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .screen.visible {
+    opacity: 1;
+  }
+
+  /* ─── Loading Screen ─── */
+  #screen-loading {
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+  .loading-inner {
+    text-align: center;
+  }
+  .loading-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0 auto 28px;
+    animation: pulse-dot 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%       { transform: scale(1.6); opacity: 0.5; }
+  }
+  .loading-label {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── Intro Screen ─── */
+  #screen-intro {
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+  }
+  .intro-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    position: absolute;
+    top: 36px;
+    left: 48px;
+  }
+  .intro-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    max-width: 540px;
+    width: 100%;
+    padding: 64px 56px;
+    text-align: center;
+  }
+  .intro-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+  }
+  .intro-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  .intro-title em {
+    font-style: italic;
+    font-weight: 400;
+  }
+  .intro-body {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 44px;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .intro-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 44px;
+  }
+  .intro-meta-item {
+    text-align: center;
+  }
+  .intro-meta-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .intro-meta-label {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .intro-divider {
+    width: 1px;
+    height: 40px;
+    background: var(--border);
+    margin: auto 0;
+  }
+  .btn-begin {
+    display: inline-block;
+    background: var(--text);
+    color: var(--surface);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 16px 40px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .btn-begin:hover {
+    background: #2e3f2f;
+    transform: translateY(-1px);
+  }
+  .btn-begin:active {
+    transform: translateY(0);
+  }
+
+  /* ─── Quiz Screen ─── */
+  #screen-quiz {
+    min-height: 100vh;
+    background: var(--bg);
+  }
+  .quiz-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 32px 48px 0;
+    position: relative;
+  }
+  .quiz-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+  .btn-back {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 0;
+    transition: color 0.2s ease;
+    letter-spacing: 0.01em;
+  }
+  .btn-back:hover { color: var(--text); }
+  .btn-back .arrow {
+    font-size: 16px;
+    line-height: 1;
+  }
+  .quiz-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  .dot.filled {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ─── Question Wrapper ─── */
+  .question-wrapper {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    padding: 0 48px 60px;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .question-wrapper.active {
+    display: block;
+  }
+  .question-wrapper.visible {
+    opacity: 1;
+  }
+
+  /* ─── Question Head ─── */
+  .question-head {
+    padding-top: 52px;
+    margin-bottom: 44px;
+    position: relative;
+  }
+  .watermark-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 160px;
+    font-weight: 700;
+    color: var(--border);
+    line-height: 1;
+    position: absolute;
+    top: -10px;
+    right: 0;
+    user-select: none;
+    pointer-events: none;
+    letter-spacing: -0.05em;
+  }
+  .question-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 1.25;
+    color: var(--text);
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── Answers ─── */
+  .answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .answer-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    border-radius: 3px;
+    padding: 20px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    transition: border-left-color 0.18s ease, background 0.18s ease;
+    user-select: none;
+  }
+  .answer-item:hover {
+    border-left-color: var(--accent-ring);
+    background: var(--accent-soft);
+  }
+  .answer-item.selected {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .answer-item.selected .answer-letter {
+    color: var(--accent);
+  }
+  .answer-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--border);
+    line-height: 1.2;
+    flex-shrink: 0;
+    width: 22px;
+    transition: color 0.18s ease;
+    padding-top: 1px;
+  }
+  .answer-item:hover .answer-letter {
+    color: var(--accent);
+  }
+  .answer-text {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  /* ─── Loading/Analyzing Screen ─── */
+  #screen-analyzing {
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+  .analyzing-inner {
+    text-align: center;
+  }
+  .analyzing-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0 auto 28px;
+    animation: pulse-dot 1.2s ease-in-out infinite;
+  }
+  .analyzing-label {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── Results Screen ─── */
+  #screen-results {
+    align-items: center;
+    justify-content: flex-start;
+    background: var(--bg);
+    padding: 0 24px 80px;
+  }
+  .results-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    color: var(--surface);
+    margin-bottom: 0;
+  }
+  .results-inner {
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Hero card */
+  .results-hero {
+    background: var(--text);
+    border-radius: 4px;
+    padding: 52px 52px 48px;
+    margin-bottom: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .results-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(184, 151, 60, 0.07);
+  }
+  .results-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .results-hero-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    color: rgba(253, 250, 246, 0.5);
+  }
+  .score-pill {
+    background: rgba(184, 151, 60, 0.15);
+    border: 1px solid rgba(224, 202, 132, 0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .score-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-ring);
+  }
+  .score-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--accent-ring);
+    line-height: 1;
+  }
+  .results-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-ring);
+    margin-bottom: 14px;
+    opacity: 0.8;
+  }
+  .results-profile-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 44px;
+    line-height: 1.1;
+    color: var(--surface);
+    margin-bottom: 24px;
+  }
+  .results-description {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.75;
+    color: rgba(253, 250, 246, 0.75);
+    max-width: 440px;
+  }
+
+  /* Insight grid */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+  .insight-card {
+    background: var(--surface);
+    padding: 28px 30px;
+    border: 1px solid var(--border);
+  }
+  .insight-card:nth-child(1) { border-radius: 0; }
+  .insight-card:nth-child(2) { border-radius: 0; }
+  .insight-card:nth-child(3) { border-radius: 0; }
+  .insight-card:nth-child(4) { border-radius: 0; }
+  .insight-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .insight-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 19px;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  /* CTA card */
+  .cta-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0 0 4px 4px;
+    padding: 36px 40px;
+    text-align: center;
+  }
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 24px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .cta-body {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--muted);
+    margin-bottom: 28px;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .btn-cta {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 15px 36px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .btn-cta:hover {
+    background: #a07f2e;
+    transform: translateY(-1px);
+  }
+  .btn-retake {
+    display: inline-block;
+    background: none;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    margin-left: 12px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .btn-retake:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  /* results top bar */
+  .results-top {
+    width: 100%;
+    padding: 32px 0 40px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .results-top-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 600px) {
+    .quiz-chrome      { padding: 24px 24px 0; }
+    .question-wrapper { padding: 0 24px 48px; }
+    .question-text    { font-size: 26px; }
+    .watermark-number { font-size: 110px; top: -4px; }
+    .results-hero     { padding: 36px 28px 32px; }
+    .results-profile-name { font-size: 34px; }
+    .insights-grid    { grid-template-columns: 1fr; }
+    .intro-card       { padding: 44px 28px; }
+    .intro-title      { font-size: 32px; }
+    .results-inner    { max-width: 100%; }
+    .results-top      { max-width: 100%; }
+    .cta-card         { padding: 28px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ LOADING ═══════════════════════════ -->
+<section id="screen-loading" class="screen active">
+  <div class="loading-inner">
+    <div class="loading-dot"></div>
+    <p class="loading-label">Loading assessment</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ INTRO ════════════════════════════ -->
+<section id="screen-intro" class="screen" style="position:relative;">
+  <span class="intro-logo">Recovery</span>
+  <div class="intro-card">
+    <p class="intro-eyebrow">Stress &amp; Recovery Assessment</p>
+    <h1 class="intro-title">How are you <em>really</em><br>holding up?</h1>
+    <p class="intro-body">Six questions. Two minutes. A personalised picture of how stress shows up for you — and where your recovery is quietly breaking down.</p>
+    <div class="intro-meta">
+      <div class="intro-meta-item">
+        <div class="intro-meta-number">6</div>
+        <div class="intro-meta-label">Questions</div>
+      </div>
+      <div class="intro-divider"></div>
+      <div class="intro-meta-item">
+        <div class="intro-meta-number">2</div>
+        <div class="intro-meta-label">Minutes</div>
+      </div>
+      <div class="intro-divider"></div>
+      <div class="intro-meta-item">
+        <div class="intro-meta-number">4</div>
+        <div class="intro-meta-label">Profiles</div>
+      </div>
+    </div>
+    <button class="btn-begin" onclick="startQuiz()">Begin Assessment</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ QUIZ ═════════════════════════════ -->
+<section id="screen-quiz" class="screen">
+
+  <!-- Chrome bar -->
+  <div class="quiz-chrome">
+    <span class="quiz-logo">Recovery</span>
+    <div class="quiz-dots" id="dots-container">
+      <div class="dot" id="dot-0"></div>
+      <div class="dot" id="dot-1"></div>
+      <div class="dot" id="dot-2"></div>
+      <div class="dot" id="dot-3"></div>
+      <div class="dot" id="dot-4"></div>
+      <div class="dot" id="dot-5"></div>
+    </div>
+  </div>
+
+  <!-- ── Q1 ── -->
+  <div class="question-wrapper" id="q-0" data-q="0">
+    <div class="question-head">
+      <div class="watermark-number">01</div>
+      <p class="question-eyebrow">Question One of Six</p>
+      <h2 class="question-text">How does stress typically show up for you?</h2>
+    </div>
+    <div class="answers-list">
+      <div class="answer-item" onclick="selectAnswer(0, 'physical')">
+        <span class="answer-letter">A</span>
+        <span class="answer-text">Physical — tight muscles, headaches, shallow breath</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(0, 'mental')">
+        <span class="answer-letter">B</span>
+        <span class="answer-text">Mental — scattered thinking, brain fog, inability to focus</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(0, 'emotional')">
+        <span class="answer-letter">C</span>
+        <span class="answer-text">Emotional — irritable, anxious, or completely flat</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(0, 'exhaustion')">
+        <span class="answer-letter">D</span>
+        <span class="answer-text">As exhaustion — bone tired but too wired to rest</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Q2 ── -->
+  <div class="question-wrapper" id="q-1" data-q="1">
+    <div class="question-head">
+      <div class="watermark-number">02</div>
+      <p class="question-eyebrow">Question Two of Six</p>
+      <h2 class="question-text">When do you feel most restored?</h2>
+    </div>
+    <div class="answers-list">
+      <div class="answer-item" onclick="selectAnswer(1, 'nature')">
+        <span class="answer-letter">A</span>
+        <span class="answer-text">In nature — away from screens, noise, and demands</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(1, 'creative')">
+        <span class="answer-letter">B</span>
+        <span class="answer-text">In creative or meaningful work</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(1, 'people')">
+        <span class="answer-letter">C</span>
+        <span class="answer-text">Around people who genuinely energise you</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(1, 'alone')">
+        <span class="answer-letter">D</span>
+        <span class="answer-text">Alone, in quiet and stillness</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Q3 ── -->
+  <div class="question-wrapper" id="q-2" data-q="2">
+    <div class="question-head">
+      <div class="watermark-number">03</div>
+      <p class="question-eyebrow">Question Three of Six</p>
+      <h2 class="question-text">How do you unwind after a hard day?</h2>
+    </div>
+    <div class="answers-list">
+      <div class="answer-item" onclick="selectAnswer(2, 'move')">
+        <span class="answer-letter">A</span>
+        <span class="answer-text">I move my body — run, stretch, walk it out</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(2, 'comfort')">
+        <span class="answer-letter">B</span>
+        <span class="answer-text">Comfort food, a drink, something familiar</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(2, 'screens')">
+        <span class="answer-letter">C</span>
+        <span class="answer-text">Screens — TV, scrolling, anything numbing</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(2, 'accumulate')">
+        <span class="answer-letter">D</span>
+        <span class="answer-text">I don't really unwind. Stress just accumulates.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Q4 ── -->
+  <div class="question-wrapper" id="q-3" data-q="3">
+    <div class="question-head">
+      <div class="watermark-number">04</div>
+      <p class="question-eyebrow">Question Four of Six</p>
+      <h2 class="question-text">What depletes your energy fastest?</h2>
+    </div>
+    <div class="answers-list">
+      <div class="answer-item" onclick="selectAnswer(3, 'people')">
+        <span class="answer-letter">A</span>
+        <span class="answer-text">Other people's needs and expectations of me</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(3, 'deadlines')">
+        <span class="answer-letter">B</span>
+        <span class="answer-text">Deadlines, targets, and performance pressure</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(3, 'decisions')">
+        <span class="answer-letter">C</span>
+        <span class="answer-text">Too many decisions, constant context-switching</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(3, 'sensory')">
+        <span class="answer-letter">D</span>
+        <span class="answer-text">Noise, stimulation, and sensory overwhelm</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Q5 ── -->
+  <div class="question-wrapper" id="q-4" data-q="4">
+    <div class="question-head">
+      <div class="watermark-number">05</div>
+      <p class="question-eyebrow">Question Five of Six</p>
+      <h2 class="question-text">How do you feel about rest?</h2>
+    </div>
+    <div class="answers-list">
+      <div class="answer-item" onclick="selectAnswer(4, 'guilty')">
+        <span class="answer-letter">A</span>
+        <span class="answer-text">Guilty — I feel I have to earn it first</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(4, 'elusive')">
+        <span class="answer-letter">B</span>
+        <span class="answer-text">Elusive — I want it, but can't seem to access it</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(4, 'natural')">
+        <span class="answer-letter">C</span>
+        <span class="answer-text">Natural — I protect it without apology</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(4, 'nonexistent')">
+        <span class="answer-letter">D</span>
+        <span class="answer-text">Non-existent — rest isn't something I actually do</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Q6 ── -->
+  <div class="question-wrapper" id="q-5" data-q="5">
+    <div class="question-head">
+      <div class="watermark-number">06</div>
+      <p class="question-eyebrow">Question Six of Six</p>
+      <h2 class="question-text">What would feeling genuinely better look like?</h2>
+    </div>
+    <div class="answers-list">
+      <div class="answer-item" onclick="selectAnswer(5, 'chest')">
+        <span class="answer-letter">A</span>
+        <span class="answer-text">Waking up without a weight on my chest</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(5, 'present')">
+        <span class="answer-letter">B</span>
+        <span class="answer-text">Being present — actually here, not somewhere else</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(5, 'energy')">
+        <span class="answer-letter">C</span>
+        <span class="answer-text">Having something left at the end of the day for myself</span>
+      </div>
+      <div class="answer-item" onclick="selectAnswer(5, 'knowing')">
+        <span class="answer-letter">D</span>
+        <span class="answer-text">Knowing how to care for myself and actually doing it</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back button (rendered inside quiz chrome but shown per-question via JS) -->
+  <div id="back-btn-container" style="position:absolute; top:26px; left:48px; display:none;">
+    <button class="btn-back" onclick="goBack()">
+      <span class="arrow">&#8592;</span> Back
+    </button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════ ANALYZING ════════════════════════ -->
+<section id="screen-analyzing" class="screen">
+  <div class="analyzing-inner">
+    <div class="analyzing-dot"></div>
+    <p class="analyzing-label">Reading your responses&hellip;</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ RESULTS ══════════════════════════ -->
+<section id="screen-results" class="screen">
+  <div class="results-top">
+    <span class="results-top-logo">Recovery</span>
+  </div>
+  <div class="results-inner">
+
+    <!-- Hero -->
+    <div class="results-hero">
+      <div class="results-hero-top">
+        <span class="results-hero-logo">Recovery Assessment</span>
+        <div class="score-pill">
+          <span class="score-label">Recovery Score</span>
+          <span class="score-value" id="score-display">—</span>
+        </div>
+      </div>
+      <p class="results-eyebrow">Your Profile</p>
+      <h2 class="results-profile-name" id="profile-name">—</h2>
+      <p class="results-description" id="profile-desc">—</p>
+    </div>
+
+    <!-- Insight grid -->
+    <div class="insights-grid">
+      <div class="insight-card">
+        <p class="insight-label">Focus Area</p>
+        <p class="insight-value" id="insight-focus">—</p>
+      </div>
+      <div class="insight-card">
+        <p class="insight-label">Key Risk</p>
+        <p class="insight-value" id="insight-risk">—</p>
+      </div>
+      <div class="insight-card">
+        <p class="insight-label">First Step</p>
+        <p class="insight-value" id="insight-step">—</p>
+      </div>
+      <div class="insight-card">
+        <p class="insight-label">Timeline</p>
+        <p class="insight-value" id="insight-timeline">—</p>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-card">
+      <h3 class="cta-title">Ready to begin your recovery?</h3>
+      <p class="cta-body">Your results are the starting point, not the destination. A tailored recovery plan can help you move from depletion back to yourself.</p>
+      <button class="btn-cta">Book a Consultation</button>
+      <button class="btn-retake" onclick="retakeQuiz()">Retake Assessment</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════ SCRIPT ═══════════════════════════ -->
+<script>
+  // ─── State ───────────────────────────────────────────────────
+  var currentQuestion = 0;
+  var answers = {};
+  var locked = false;
+
+  // ─── Profiles ────────────────────────────────────────────────
+  var profiles = {
+    burnout: {
+      name: "The High-Functioning Burnout",
+      desc: "You perform well on the outside while quietly depleting inside. The output is impressive; the internal cost is invisible to almost everyone — including, sometimes, yourself.",
+      focus: "Sustainable output, not maximum output",
+      risk: "Collapse after a period of apparent strength",
+      step: "Build one non-negotiable daily stop time and honour it for two weeks",
+      timeline: "Meaningful shift in 6–8 weeks",
+      score: 52
+    },
+    empath: {
+      name: "The Depleted Empath",
+      desc: "You give generously to the people around you and leave very little for yourself. The reserves are low, and the pattern of putting yourself last is so ingrained it feels like character rather than habit.",
+      focus: "Establishing a baseline of self-directed care",
+      risk: "Resentment and eventual withdrawal from people you love",
+      step: "Identify one commitment this week you can decline without justification",
+      timeline: "Noticeable relief within 3–4 weeks",
+      score: 47
+    },
+    intuitive: {
+      name: "The Intuitive Rester",
+      desc: "You have something most people spend years trying to reclaim: a working relationship with your own limits. The challenge now is not learning to rest — it's maintaining that practice as life makes its demands.",
+      focus: "Deepening and protecting what already works",
+      risk: "Gradual erosion of boundaries under external pressure",
+      step: "Document your current rhythms so you can return to them when disrupted",
+      timeline: "Refinement over the next 3 months",
+      score: 78
+    },
+    quiet: {
+      name: "The Quietly Exhausted",
+      desc: "The fatigue is real, but it arrived so gradually that most people around you haven't noticed — and perhaps you've stopped noticing too. It's not dramatic. It's a slow, invisible accumulation that most people don't address until it becomes crisis.",
+      focus: "Recognising and naming the depletion that's already present",
+      risk: "Waiting for a clear breaking point that may not come until it's significant",
+      step: "Spend ten minutes tonight writing down what has felt heavy lately — without filtering",
+      timeline: "Awareness shift within days; recovery over months",
+      score: 41
+    }
+  };
+
+  // ─── Helpers ─────────────────────────────────────────────────
+  function showScreen(id) {
+    var screens = document.querySelectorAll('.screen');
+    screens.forEach(function(s) {
+      s.classList.remove('active', 'visible');
+    });
+    var target = document.getElementById(id);
+    target.classList.add('active');
+    // Force reflow, then fade in
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        target.classList.add('visible');
+      });
+    });
+  }
+
+  function showQuestion(idx) {
+    var wrappers = document.querySelectorAll('.question-wrapper');
+    wrappers.forEach(function(w) {
+      w.classList.remove('active', 'visible');
+    });
+    var target = document.getElementById('q-' + idx);
+    if (!target) return;
+    target.classList.add('active');
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        target.classList.add('visible');
+      });
+    });
+    // Update dots
+    for (var i = 0; i < 6; i++) {
+      var dot = document.getElementById('dot-' + i);
+      if (i <= idx) {
+        dot.classList.add('filled');
+      } else {
+        dot.classList.remove('filled');
+      }
+    }
+    // Show/hide back button
+    var backContainer = document.getElementById('back-btn-container');
+    if (idx > 0) {
+      backContainer.style.display = 'block';
+    } else {
+      backContainer.style.display = 'none';
+    }
+    locked = false;
+  }
+
+  // ─── Navigation ──────────────────────────────────────────────
+  function startQuiz() {
+    currentQuestion = 0;
+    answers = {};
+    locked = false;
+    showScreen('screen-quiz');
+    showQuestion(0);
+  }
+
+  function goBack() {
+    if (currentQuestion <= 0) return;
+    currentQuestion--;
+    showQuestion(currentQuestion);
+  }
+
+  function selectAnswer(qIndex, value) {
+    if (locked) return;
+    locked = true;
+
+    answers[qIndex] = value;
+
+    // Visual feedback on selected answer
+    var wrapper = document.getElementById('q-' + qIndex);
+    var items = wrapper.querySelectorAll('.answer-item');
+    var clickedItem = null;
+    items.forEach(function(item) {
+      item.classList.remove('selected');
+      if (item.getAttribute('onclick') === 'selectAnswer(' + qIndex + ', \'' + value + '\')') {
+        item.classList.add('selected');
+        clickedItem = item;
+      }
+    });
+
+    // Auto-advance after 380ms
+    setTimeout(function() {
+      if (qIndex < 5) {
+        currentQuestion = qIndex + 1;
+        showQuestion(currentQuestion);
+      } else {
+        // Last question — show analyzing screen then results
+        showScreen('screen-analyzing');
+        setTimeout(function() {
+          buildResults();
+          showScreen('screen-results');
+        }, 1600);
+      }
+    }, 380);
+  }
+
+  // ─── Results Logic ───────────────────────────────────────────
+  function buildResults() {
+    var ans = answers;
+    var profile;
+
+    // ans[4] = rest relationship (q5, 0-indexed)
+    // ans[3] = depletion source (q4, 0-indexed)
+    // ans[0] = stress manifestation (q1, 0-indexed)
+
+    if (ans[4] === 'guilty' || ans[3] === 'deadlines') {
+      profile = profiles.burnout;
+    } else if (ans[3] === 'people' || ans[0] === 'emotional') {
+      profile = profiles.empath;
+    } else if (ans[4] === 'natural') {
+      profile = profiles.intuitive;
+    } else {
+      profile = profiles.quiet;
+    }
+
+    document.getElementById('profile-name').textContent    = profile.name;
+    document.getElementById('profile-desc').textContent    = profile.desc;
+    document.getElementById('score-display').textContent   = profile.score + '/100';
+    document.getElementById('insight-focus').textContent   = profile.focus;
+    document.getElementById('insight-risk').textContent    = profile.risk;
+    document.getElementById('insight-step').textContent    = profile.step;
+    document.getElementById('insight-timeline').textContent= profile.timeline;
+  }
+
+  function retakeQuiz() {
+    currentQuestion = 0;
+    answers = {};
+    locked = false;
+    // Reset question state
+    var wrappers = document.querySelectorAll('.question-wrapper');
+    wrappers.forEach(function(w) {
+      w.querySelectorAll('.answer-item').forEach(function(item) {
+        item.classList.remove('selected');
+      });
+    });
+    showScreen('screen-intro');
+  }
+
+  // ─── Boot ────────────────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', function() {
+    var loading = document.getElementById('screen-loading');
+    loading.classList.add('active');
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        loading.classList.add('visible');
+      });
+    });
+
+    setTimeout(function() {
+      showScreen('screen-intro');
+    }, 1600);
+  });
+</script>
+</body>
+</html>
